@@ -1,6 +1,9 @@
 ---
 name: cairn
-description: Maintain vision/reality/present ledgers across long-lived projects where agents work over many sessions. Use whenever the user asks to set up orchestration, project alignment, or session scaffolding on a repo; when entering a repo that contains docs/CURRENT.md and docs/ROADMAP.md (run the session-start ritual); or when ending a session, wrapping up, or preparing to commit/push on such a repo (run the session-end ritual). Triggers on: "set up cairn", "set up alignment", "scaffold this project", "initialize the ledger", "start the session", "what's the state of this project", "wrap up", "end session", "before I push", "before I commit", "update the ledger", and on any repo containing docs/CURRENT.md + docs/ROADMAP.md + docs/LEDGER.md.
+description: Maintain vision/reality/present ledgers across long-lived projects where agents work over many sessions. Use whenever the user asks to set up orchestration, project alignment, or session scaffolding on a repo; when entering a repo that contains docs/CURRENT.md and docs/ROADMAP.md (run the session-start ritual); or when ending a session, wrapping up, or preparing to commit/push on such a repo (run the session-end ritual). Triggers on phrases like "set up cairn", "set up alignment", "scaffold this project", "initialize the ledger", "start the session", "what's the state of this project", "wrap up", "end session", "before I push", "before I commit", "update the ledger", and on any repo containing docs/CURRENT.md + docs/ROADMAP.md + docs/LEDGER.md.
+metadata:
+  author: jmedure
+  version: "0.1.1"
 ---
 
 # cairn — session ledger for multi-session projects

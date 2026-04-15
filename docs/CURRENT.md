@@ -1,6 +1,6 @@
 # Current state
 
-Last session: 2026-04-15 — Extracted cairn from the xc-ui-tester pilot into its own standalone repo for publication to the skills.sh ecosystem. v0.1.0 ships with the meta-skill (Setup/Start/End modes), the four-file-rule discipline, full templates for ROADMAP/CURRENT/LEDGER/project-skill scaffolding, and dogfood validation — cairn uses its own ledger. Tightened the Mode: Start grep pattern to exclude Legend-line false positives before publishing.
+Last session: 2026-04-15 — Extracted cairn from the xc-ui-tester pilot into its own repo for the skills.sh ecosystem. v0.1.0 shipped the meta-skill (Setup/Start/End modes), the four-file rule, and templates. **v0.1.1 hotfix:** original frontmatter used `Triggers on: "..."` which strict YAML parsers reject (`: ` is the key-value separator). Rephrased to `Triggers on phrases like "..."` and added `metadata.version`. `npx skills add jmedure/cairn --list` now finds 1 skill. Dogfoods itself — cairn's own ledger lives here.
 
 Open threads:
   - Pre-commit hook to hard-enforce the four-file rule — planned for v0.2
