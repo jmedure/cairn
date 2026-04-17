@@ -18,25 +18,27 @@ cairn gives each axis its own artifact and enforces atomic updates via a four-fi
 
 ## Install
 
-```bash
-# Install globally (available in every repo)
-npx skills add jmedure/cairn -g
+cairn is **per-project by design**. Each repo gets its own pinned copy — the skill body, the ledger artifacts, and the project's captured feedback evolve together and travel with the repo.
 
-# Or install into a single project
+```bash
+cd your-repo
 npx skills add jmedure/cairn
 ```
 
-This drops `SKILL.md` into `~/.claude/skills/cairn/` (or `./.claude/skills/cairn/` for project scope) and makes the skill available to Claude Code and any other agent that supports the skills.sh ecosystem.
+This drops `SKILL.md` into `./.claude/skills/cairn/` and makes the skill available to Claude Code and any other agent that supports the skills.sh ecosystem.
+
+Global install (`-g`) is **not recommended** — version drift across projects defeats the point of per-project pinning. If you want cairn on many projects, install it in each; that's the intended workflow.
 
 ## Use
 
-Once installed, cairn triggers automatically in three situations:
+Once installed, cairn triggers automatically in four situations:
 
 | Situation | Mode fired |
 |---|---|
-| "set up cairn on this repo", "scaffold this project" | **Setup** — creates `docs/ROADMAP.md`, `docs/CURRENT.md`, `docs/LEDGER.md`, and a sibling project skill |
+| "set up cairn on this repo", "scaffold this project" | **Setup** — creates `docs/ROADMAP.md`, `docs/CURRENT.md`, `docs/LEDGER.md`, `docs/cairn-feedback.md`, and a project skill under `.claude/skills/<project>/` |
 | Entering a repo that has `docs/CURRENT.md` | **Start** — reads CURRENT → greps ROADMAP → `git log -5` → orients in under 90 seconds |
 | "wrap up", "let's commit", "before I push" | **End** — rewrites CURRENT, flips `[NOT-STARTED]` → `[SHIPPED]` tags, bumps `SKILL_VERSION`, stages into the same commit |
+| "cairn, note: ...", "log this: ...", friction with cairn itself | **Listen** — appends the observation to `docs/cairn-feedback.md` for later curation |
 
 You can also invoke it explicitly: just mention "cairn" in the conversation.
 
@@ -44,13 +46,18 @@ You can also invoke it explicitly: just mention "cairn" in the conversation.
 
 ```
 your-repo/
+├── .claude/
+│   └── skills/<project>/
+│       └── SKILL.md          # reality — versioned recipes with matching STATUS tags
 ├── docs/
-│   ├── ROADMAP.md    # vision — primitives tagged [SHIPPED v0.1], [NOT-STARTED v0.2], [DEFERRED]
-│   ├── CURRENT.md    # present — one paragraph, <150 words, rewritten every session
-│   └── LEDGER.md     # rules — explains the four-file rule to humans
-└── (sibling, outside the repo)
-    ~/.claude/skills/<project>/SKILL.md    # reality — versioned recipes with matching STATUS tags
+│   ├── ROADMAP.md            # vision — primitives tagged [SHIPPED v0.1], [NOT-STARTED v0.2], [DEFERRED]
+│   ├── CURRENT.md            # present — one paragraph, <150 words, rewritten every session
+│   ├── LEDGER.md             # rules — explains the four-file rule to humans
+│   └── cairn-feedback.md     # per-repo feedback inbox (gitignored by default)
+└── .gitignore                # cairn appends `docs/cairn-feedback.md` here
 ```
+
+Everything lives inside the repo. No files placed under `~/.claude/` — install, scaffold, and feedback all stay project-local.
 
 ## The four-file rule
 
@@ -59,7 +66,7 @@ Every commit that ships a primitive touches **four files atomically**:
 1. The code itself
 2. `docs/ROADMAP.md` — flip `[NOT-STARTED]` → `[SHIPPED vX.Y]`
 3. `docs/CURRENT.md` — rewrite the session-state paragraph
-4. `~/.claude/skills/<project>/SKILL.md` — flip the same tag, bump `SKILL_VERSION`
+4. `.claude/skills/<project>/SKILL.md` — flip the same tag, bump `SKILL_VERSION`
 
 If any of the four aren't in the commit, **the primitive is not shipped**. It exists as code but is invisible to future agents.
 

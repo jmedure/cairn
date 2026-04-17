@@ -1,6 +1,6 @@
 # Roadmap
 
-> CURRENT: v0.1.0 shipped — see [docs/CURRENT.md](CURRENT.md)
+> CURRENT: v0.1.2 shipped — see [docs/CURRENT.md](CURRENT.md)
 
 What's on deck for `cairn`. Each primitive should be motivated by a real friction point in the multi-session workflow — if you can't name the pain, don't build it yet.
 
@@ -12,11 +12,19 @@ What's on deck for `cairn`. Each primitive should be motivated by a real frictio
 - `[DEFERRED]` — on the list, no firm date
 - `[EXPERIMENTAL]` — in code but not validated end-to-end
 
-## Where we are  [SHIPPED v0.1.0]
+## Where we are  [SHIPPED v0.1.2]
 
-**v0.1 ships:** the meta-skill with three modes (Setup, Start, End), the four-file-rule discipline, and templates for ROADMAP/CURRENT/LEDGER/project-skill scaffolding. Validated end-to-end on `xc-ui-tester` as the pilot project — fresh-session orientation works, setup on an empty repo works, grep patterns are tight.
+**v0.1 ships:** the meta-skill with four modes (Setup, Start, End, Listen), the four-file-rule discipline, and templates for ROADMAP/CURRENT/LEDGER/project-skill scaffolding. Validated end-to-end on `xc-ui-tester` as the pilot project — fresh-session orientation works, setup on an empty repo works, grep patterns are tight. v0.1.2 adds **Listen mode** — ambient, per-repo feedback capture into `docs/cairn-feedback.md` so friction with cairn itself accumulates during real use on each installed-in project, contextualized by the repo's shape and curated back into this repo later. Also reoriented the package to be **project-scoped** throughout — install goes into `./.claude/skills/cairn/`, scaffolded child project skills land in `./.claude/skills/<name>/`, no files under `~/.claude/`.
 
 What's missing: no automation around the rule itself. The skill tells the agent what to do; the discipline still depends on the agent actually doing it.
+
+## Primitive #0 — Listen mode (per-repo feedback)  [SHIPPED v0.1.2]
+
+**Motivation.** Cairn is young and learns from real use. Asking the user to stop mid-session, open the cairn repo, and file structured feedback is too much friction — most observations never get written down. Listen mode captures them ambient to whatever project the user is working on.
+
+**What shipped.** A fourth mode in the skill body. Triggers on "cairn, note: …", "log this: …", or any observation of friction with cairn's workflow. Appends a timestamped entry to **`docs/cairn-feedback.md`** inside the current cairn-installed repo — feedback lives per-repo because friction is contextualized by the repo's shape (solo CLI vs product app vs library generates different observations). Confirms with a one-liner — nothing more. Never interrogates, never suggests fixes. Setup mode now scaffolds the feedback file as a companion artifact. When iterating on cairn, the maintainer reads across multiple installed repos.
+
+**Unlocks:** a real-use validation loop grounded in repo-shape-aware friction, not speculation.
 
 ## Primitive #1 — pre-commit hook enforcing the four-file rule  [NOT-STARTED — target v0.2.0]
 

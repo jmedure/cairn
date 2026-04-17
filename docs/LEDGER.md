@@ -8,6 +8,10 @@ This project uses its own **cairn** pattern to orchestrate multi-session work. Y
 - [`docs/CURRENT.md`](CURRENT.md) — **present**. One-paragraph session-state snapshot, under 150 words, rewritten at the end of every session. Not append-only — git history is the log.
 - [`skills/cairn/SKILL.md`](../skills/cairn/SKILL.md) — **reality**. The actual skill body that agents read at runtime. Versioned via `SKILL_VERSION` in the frontmatter. STATUS tags match ROADMAP.md.
 
+## Companion artifact (not part of the four-file rule)
+
+- [`docs/cairn-feedback.md`](cairn-feedback.md) — **listening debt**. Per-repo capture of friction with cairn itself, populated by Mode: Listen. Not part of the atomic-commit rule because capturing feedback isn't shipping a primitive. Curated intentionally by the cairn maintainer when iterating on cairn, by reading across multiple cairn-installed repos.
+
 ## The four-file rule
 
 Every commit that ships a primitive touches **four files atomically**:

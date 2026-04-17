@@ -1,14 +1,14 @@
 ---
 name: cairn
-description: Maintain vision/reality/present ledgers across long-lived projects where agents work over many sessions. Use whenever the user asks to set up orchestration, project alignment, or session scaffolding on a repo; when entering a repo that contains docs/CURRENT.md and docs/ROADMAP.md (run the session-start ritual); or when ending a session, wrapping up, or preparing to commit/push on such a repo (run the session-end ritual). Triggers on phrases like "set up cairn", "set up alignment", "scaffold this project", "initialize the ledger", "start the session", "what's the state of this project", "wrap up", "end session", "before I push", "before I commit", "update the ledger", and on any repo containing docs/CURRENT.md + docs/ROADMAP.md + docs/LEDGER.md.
+description: Maintain vision/reality/present ledgers across long-lived projects where agents work over many sessions. Use whenever the user asks to set up orchestration, project alignment, or session scaffolding on a repo; when entering a repo that contains docs/CURRENT.md and docs/ROADMAP.md (run the session-start ritual); when ending a session, wrapping up, or preparing to commit/push on such a repo (run the session-end ritual); or when the user flags friction with cairn itself (run the listen ritual). Triggers on phrases like "set up cairn", "set up alignment", "scaffold this project", "initialize the ledger", "start the session", "what's the state of this project", "wrap up", "end session", "before I push", "before I commit", "update the ledger", "cairn, note", "log this", "cairn feedback", and on any repo containing docs/CURRENT.md + docs/ROADMAP.md + docs/LEDGER.md.
 metadata:
   author: jmedure
-  version: "0.1.1"
+  version: "0.1.2"
 ---
 
 # cairn — session ledger for multi-session projects
 
-cairn solves the multi-session orchestration problem: how a solo dev holds the vision of where a tool is going while facing the reality of what's built, across many sessions and long gaps. It scaffolds three artifacts into a repo (`docs/ROADMAP.md`, `docs/CURRENT.md`, `docs/LEDGER.md`) and a sibling project skill, then runs tight session-start and session-end rituals that keep them consistent. Trail markers for the next traveler.
+cairn solves the multi-session orchestration problem: how a solo dev holds the vision of where a tool is going while facing the reality of what's built, across many sessions and long gaps. It scaffolds three ledger artifacts (`docs/ROADMAP.md`, `docs/CURRENT.md`, `docs/LEDGER.md`), a per-repo feedback inbox (`docs/cairn-feedback.md`), and a project skill (`.claude/skills/<name>/SKILL.md`) — all inside the repo, nothing global. Then it runs tight session-start, session-end, and listen rituals that keep them consistent. Trail markers for the next traveler.
 
 ## The three-axis model
 
@@ -17,7 +17,7 @@ Every long-lived project drifts on three independent axes:
 | Axis | Artifact | Cadence |
 |---|---|---|
 | **Vision** — what you want it to become | `docs/ROADMAP.md` | Rarely rewritten; priorities shift |
-| **Reality** — what the code can do today | Project skill body (`~/.claude/skills/<name>/SKILL.md`) with `[SHIPPED]` / `[NOT-STARTED]` tags | Changes with every ship |
+| **Reality** — what the code can do today | Project skill body (`.claude/skills/<name>/SKILL.md`) with `[SHIPPED]` / `[NOT-STARTED]` tags | Changes with every ship |
 | **Present** — where you are on the path right now | `docs/CURRENT.md` | Changes every session |
 
 If any single artifact goes stale, new sessions burn 15 minutes rebriefing from the wrong picture. The skill enforces atomic updates.
@@ -29,12 +29,14 @@ If any single artifact goes stale, new sessions burn 15 minutes rebriefing from 
 | "set up cairn", "scaffold this project", first-time install | **Setup** |
 | "what's the state?", session just started, cold-reading a repo | **Start** |
 | "wrap up", "let's commit", "done for now", "before I push" | **End** |
+| "cairn, note: ...", "log this: ...", friction with cairn itself | **Listen** |
 
 ## Detecting mode automatically
 
 - Repo has no `docs/LEDGER.md` + user mentions setup/scaffold/alignment → **Setup**
 - Repo has `docs/CURRENT.md` + this is the first substantive turn of the session → **Start**
 - Repo has `docs/CURRENT.md` + user is wrapping/committing/pushing → **End**
+- User flags friction with cairn's own workflow, or prefixes with "cairn, note:" / "log this:" → **Listen**
 - Ambiguous → ask the user which mode they want.
 
 ---
@@ -45,7 +47,7 @@ Fires when a user asks to install cairn on a new repo. Goal: scaffold the three 
 
 **Step 1. Gather the vision.** Ask the user for one paragraph: what is this project trying to become? Don't skip this — the roadmap depends on it.
 
-**Step 2. Ask for the project's short name.** This becomes the project skill name at `~/.claude/skills/<name>/SKILL.md` and should match any CLI command name if one exists (e.g., `xcui`, `justmd`).
+**Step 2. Ask for the project's short name.** This becomes the project skill name at `.claude/skills/<name>/SKILL.md` and should match any CLI command name if one exists (e.g., `xcui`, `justmd`).
 
 **Step 3. Create `docs/ROADMAP.md`** using the template below. If one already exists, annotate it with STATUS tags instead of overwriting.
 
@@ -53,9 +55,13 @@ Fires when a user asks to install cairn on a new repo. Goal: scaffold the three 
 
 **Step 5. Create `docs/LEDGER.md`** using the template below. Explains the three-axis model and the four-file rule to humans browsing the repo cold.
 
-**Step 6. Scaffold the project skill** at `~/.claude/skills/<name>/SKILL.md`. Use the project-skill template below. Leave `[NOT-STARTED]` stubs for every primitive in the roadmap. First line of the body: "Always first: invoke cairn Mode: Start if `docs/CURRENT.md` exists."
+**Step 6. Create `docs/cairn-feedback.md`** with the feedback-header template from Mode: Listen. Substitute `<repo-name>` with the repo's basename. This seeds the per-repo feedback inbox so Listen mode has a place to write from day one.
 
-**Step 7. Show the user the generated files** for review before committing. Do NOT auto-commit — the user may want to tweak the vision paragraph or primitive list.
+**Step 6a. Add `docs/cairn-feedback.md` to `.gitignore`.** Feedback is gitignored by default — it's candid notes, not curated knowledge. If `.gitignore` exists, append the line (after a blank line + `# cairn` comment if the section doesn't exist yet). If not, create `.gitignore` with just that entry. Users who want the feedback committed can remove the line later.
+
+**Step 7. Scaffold the project skill** at `.claude/skills/<name>/SKILL.md`. Use the project-skill template below. Leave `[NOT-STARTED]` stubs for every primitive in the roadmap. First line of the body: "Always first: invoke cairn Mode: Start if `docs/CURRENT.md` exists."
+
+**Step 8. Show the user the generated files** for review before committing. Do NOT auto-commit — the user may want to tweak the vision paragraph or primitive list.
 
 ---
 
@@ -68,7 +74,7 @@ Fires automatically when entering a repo that has `docs/CURRENT.md`. Goal: orien
 1. **Read `docs/CURRENT.md`** — what shipped last session, what's next, what's blocked. This is the authoritative snapshot of where you are.
 2. **Grep `docs/ROADMAP.md` for `[IN-PROGRESS]` on H2 primitive headings** — what's active right now. Use `grep -n '^## .*\[IN-PROGRESS\]' docs/ROADMAP.md` so the Legend line (which lists tag names) doesn't false-positive. If nothing matches, read the top-most `[NOT-STARTED]` primitive instead.
 3. **`git log --oneline -5`** — what landed recently. Cross-check against CURRENT.md; if the log shows commits CURRENT.md doesn't know about, the ledger is stale — flag it.
-4. **If a project skill exists** at `~/.claude/skills/<repo-name>/SKILL.md`, its body IS the capability map. You don't need to re-derive it from source.
+4. **If a project skill exists** at `.claude/skills/<repo-name>/SKILL.md`, its body IS the capability map. You don't need to re-derive it from source.
 5. **Now start the user's task** with full context, without burning tool calls on rediscovery.
 
 Before recommending any primitive from the skill body: confirm its status tag is `[SHIPPED]`, not `[NOT-STARTED]`. Never pretend an unshipped primitive works.
@@ -85,10 +91,41 @@ Fires when the user says "wrap up", "done for now", "let's commit", "before I pu
 2. **Rewrite `docs/CURRENT.md` in place** with that paragraph. Overwrite; don't append. The file is a snapshot, not a log. Git history is the log.
 3. **If any primitive shipped this session:**
    a. Flip `[NOT-STARTED]` → `[SHIPPED vX.Y]` in `docs/ROADMAP.md` for each shipped primitive.
-   b. Flip the matching tag in the project skill's body (`~/.claude/skills/<name>/SKILL.md`).
+   b. Flip the matching tag in the project skill's body (`.claude/skills/<name>/SKILL.md`).
    c. Bump `SKILL_VERSION` in the project skill's frontmatter.
 4. **Stage the doc updates into the same commit as the code.** Never make a separate "docs cleanup" commit — the four-file rule requires atomicity. If you already committed the code, amend or add a fixup commit that squashes before push.
 5. **Soft nag** if CURRENT.md wasn't touched in this session but code did land: "You shipped code but didn't update CURRENT.md — future sessions won't know what changed. Update it?"
+
+---
+
+## Mode: Listen
+
+Fires when the user flags friction with cairn itself — "cairn, note: X", "log this: Y", or any observation that cairn's workflow got in their way. Goal: per-repo capture without interrogating.
+
+This mode exists because cairn is young and needs to learn from real use. Feedback lives **per-repo** — each installed-in project accumulates its own feedback file because the friction you hit depends on the shape of the repo you're in. When iterating on cairn itself, the maintainer visits each cairn-installed repo and reads across them.
+
+**The ritual:**
+
+1. **Locate the cairn-installed repo.** Run `git rev-parse --show-toplevel` to find the repo root. Verify `docs/LEDGER.md` exists there — that's the marker that cairn is installed. If it doesn't, respond: "cairn isn't installed in this repo — run Setup first, or say `cairn, note (global)` if you really want a scratch note." Do NOT silently create orphan files.
+2. **Append to `<repo-root>/docs/cairn-feedback.md`** — newest at top. If the file doesn't exist, create it with the header below.
+3. **Entry format:**
+   ```
+   ## YYYY-MM-DD
+   <user's observation verbatim>
+   ```
+   No repo name is needed — the file IS the repo's feedback.
+4. **Confirm with a one-liner** — "Noted in `docs/cairn-feedback.md`." Nothing more. Do not ask follow-up questions. Do not suggest fixes. Frictionless capture is the whole point.
+5. **Do not bump `SKILL_VERSION`**, do not touch `docs/CURRENT.md`, do not invoke the four-file rule. Listen is orthogonal to shipping — it's listening debt accumulating against future cairn work on **this specific repo shape**.
+
+Feedback gets curated separately, intentionally, when the cairn maintainer opens the cairn repo and reads across their installed repos. Never act on it in the session where it was given — that defeats the friction-free promise.
+
+**Feedback file header** (used when creating the file fresh):
+
+```markdown
+# cairn feedback — <repo-name>
+
+Friction with cairn observed while working in this repo. Newest entries on top. Contextualized by this repo's shape (size, nature, team). Read across multiple cairn-installed repos when iterating on cairn itself.
+```
 
 ---
 
@@ -99,7 +136,7 @@ Every commit that ships a primitive touches **four files atomically**:
 1. The code itself (e.g., `bin/xcui-click`, `lib/send-input.swift`)
 2. `docs/ROADMAP.md` — flip `[NOT-STARTED]` → `[SHIPPED vX.Y]`
 3. `docs/CURRENT.md` — rewrite the session-state paragraph
-4. `~/.claude/skills/<name>/SKILL.md` — flip the same tag, bump `SKILL_VERSION`
+4. `.claude/skills/<name>/SKILL.md` — flip the same tag, bump `SKILL_VERSION`
 
 If any of the four aren't in the commit, **the primitive is not shipped**. It exists as code but is invisible to future agents because the skill, roadmap, and current-state artifacts don't know about it.
 
@@ -164,7 +201,7 @@ This project uses the cairn pattern to orchestrate multi-session work.
 
 - `docs/ROADMAP.md` — vision (what we want to build, with STATUS tags)
 - `docs/CURRENT.md` — present (one-paragraph state, rewritten each session)
-- `~/.claude/skills/<name>/SKILL.md` — recipes (versioned, [SHIPPED] / [NOT-STARTED])
+- `.claude/skills/<name>/SKILL.md` — recipes (versioned, [SHIPPED] / [NOT-STARTED])
 
 ## The four-file rule
 
@@ -172,7 +209,7 @@ Every commit that ships a primitive touches FOUR files atomically:
 1. The code itself
 2. docs/ROADMAP.md — flip [NOT-STARTED] → [SHIPPED vX.Y]
 3. docs/CURRENT.md — rewrite the session-state paragraph
-4. ~/.claude/skills/<name>/SKILL.md — flip the same tag, bump SKILL_VERSION
+4. .claude/skills/<name>/SKILL.md — flip the same tag, bump SKILL_VERSION
 
 If any of the four aren't in the commit, the primitive is NOT shipped. It
 exists as code but is invisible to future agents because the skill,
@@ -192,7 +229,7 @@ start/end rituals that enforce it.
 - Ship a primitive: update all four files in one commit
 ```
 
-### Project skill skeleton (`~/.claude/skills/<name>/SKILL.md`)
+### Project skill skeleton (`.claude/skills/<name>/SKILL.md`)
 
 ```markdown
 ---
