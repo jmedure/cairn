@@ -1,13 +1,14 @@
 # Current state
 
-Last session: 2026-04-17 — Shipped **Listen mode (v0.1.2)** and reoriented cairn to be **fully project-scoped**. Listen captures friction with cairn into `docs/cairn-feedback.md` inside each installed-in repo (not global — feedback is contextualized by the repo's shape). Feedback is auto-gitignored. Setup scaffolds it as a companion artifact. Also swept the package to remove all global install paths: README recommends only `npx skills add jmedure/cairn` (no `-g`), scaffolded child project skills now land at `./.claude/skills/<name>/` instead of `~/.claude/skills/<name>/`. Philosophical consistency — cairn is per-project, and everything it touches stays in the repo. The sparring thinking behind all of this is at `~/.claude/plans/encapsulated-frolicking-seahorse.md`.
+Last session: 2026-04-17 — Shipped **per-feature briefs (v0.2.0)**, the fourth ledger tier. Briefs live at `docs/features/<slug>.md`, one per user-judged feature, written at Session End from a seven-section template (Summary, Why this exists, How it works, Scope decisions, Follow-up work, Test coverage, Fit into the product). Setup now scaffolds `docs/features/{_template.md, README.md}`. Session End mode prompts for a brief when a feature ships and soft-nags if the diff suggests one shipped without a brief. LEDGER declares the **five-file rule** (four-file rule + brief, convention-bearing not enforced). Dogfooded: shipped `docs/features/feature-briefs.md` (self-referential) and backfilled `docs/features/listen-mode.md`.
 
 Open threads:
-  - Pre-commit hook to hard-enforce the four-file rule — still planned for v0.2
-  - `cairn lint` CLI for CI drift detection — planned for v0.3
-  - Listen mode unvalidated in real use — first feedback entries from JustMD will test the trigger phrases
-  - LEDGER/SKILL templates may still reference global paths in nested templates — sweep on next pass if anything drifts
+
+- Pre-commit hook bumped to v0.3.0 (Primitive #2); will also gain an opt-in brief-presence check
+- `cairn lint` bumped to v0.4.0 (Primitive #3); will gain brief drift checks (e.g., shipped primitive with no brief)
+- Backfill briefs for v0.1.0–v0.1.1 work (setup mode, four-file rule, etc.) — deferred per "let real need pull briefs into existence"
+- Listen mode still unvalidated in real use; first feedback entries from JustMD will test trigger phrases
 
 Blocked on: nothing.
 
-Next primitive: install cairn in JustMD via `npx skills add jmedure/cairn` after pushing v0.1.2, start dogfooding, let real feedback drive v0.2 priority.
+Next primitive: install v0.2.0 in JustMD via `npx skills add jmedure/cairn`, write briefs for the search-and-database feature and the separate-vaults feature in that repo to validate the template against real, recently-shipped work.
