@@ -35,9 +35,9 @@ Once installed, cairn triggers automatically in four situations:
 
 | Situation | Mode fired |
 |---|---|
-| "set up cairn on this repo", "scaffold this project" | **Setup** — creates `docs/ROADMAP.md`, `docs/CURRENT.md`, `docs/LEDGER.md`, `docs/cairn-feedback.md`, and a project skill under `.claude/skills/<project>/` |
-| Entering a repo that has `docs/CURRENT.md` | **Start** — reads CURRENT → greps ROADMAP → `git log -5` → orients in under 90 seconds |
-| "wrap up", "let's commit", "before I push" | **End** — rewrites CURRENT, flips `[NOT-STARTED]` → `[SHIPPED]` tags, bumps `SKILL_VERSION`, stages into the same commit |
+| "set up cairn on this repo", "scaffold this project" | **Setup** — creates `docs/ROADMAP.md`, `docs/CURRENT.md`, `docs/LEDGER.md`, `docs/features/{_template.md, README.md}`, `docs/cairn-feedback.md`, and a project skill under `.claude/skills/<project>/` |
+| Entering a repo that has `docs/CURRENT.md` | **Start** — reads CURRENT → greps ROADMAP → `git log -5` → skims `docs/features/README.md` → orients in under 90 seconds |
+| "wrap up", "let's commit", "before I push" | **End** — rewrites CURRENT, flips `[NOT-STARTED]` → `[SHIPPED]` tags, bumps `SKILL_VERSION`, prompts for a per-feature brief if a feature shipped, stages into the same commit |
 | "cairn, note: ...", "log this: ...", friction with cairn itself | **Listen** — appends the observation to `docs/cairn-feedback.md` for later curation |
 
 You can also invoke it explicitly: just mention "cairn" in the conversation.
@@ -52,7 +52,10 @@ your-repo/
 ├── docs/
 │   ├── ROADMAP.md            # vision — primitives tagged [SHIPPED v0.1], [NOT-STARTED v0.2], [DEFERRED]
 │   ├── CURRENT.md            # present — one paragraph, <150 words, rewritten every session
-│   ├── LEDGER.md             # rules — explains the four-file rule to humans
+│   ├── LEDGER.md             # rules — explains the four-file rule and the five-file extension to humans
+│   ├── features/             # depth — one brief per user-judged feature
+│   │   ├── _template.md      # brief skeleton (copy when starting a new brief)
+│   │   └── README.md         # index — alphabetical, one-liner per brief
 │   └── cairn-feedback.md     # per-repo feedback inbox (gitignored by default)
 └── .gitignore                # cairn appends `docs/cairn-feedback.md` here
 ```
@@ -70,7 +73,15 @@ Every commit that ships a primitive touches **four files atomically**:
 
 If any of the four aren't in the commit, **the primitive is not shipped**. It exists as code but is invisible to future agents.
 
-This is the whole discipline. cairn's three modes are just automation around enforcing it.
+This is the whole discipline. cairn's four modes are just automation around enforcing it.
+
+## Per-feature briefs
+
+When a feature ships, the four-file rule extends to a **fifth file**: a per-feature brief at `docs/features/<slug>.md`. The brief is the canonical answer to "what does this feature do, how does it work, what scope decisions shaped it, what tests cover it, what's deferred." Together the briefs are designed so that reading them gives a complete picture of the project, no code pass required.
+
+Briefs follow a seven-section template — Summary, Why this exists, How it works, Scope decisions, Follow-up work, Test coverage, Fit into the product. Granularity is user-judged (some primitives are too small for a brief; some features span primitives). Mode: End prompts for the brief at session-end and soft-nags if the diff suggests a feature shipped without one.
+
+Unlike the four-file rule, briefs are **convention, not enforcement** — missing brief is technical debt, not brokenness. See [`docs/features/feature-briefs.md`](docs/features/feature-briefs.md) for the brief on the brief system itself, and [`docs/features/listen-mode.md`](docs/features/listen-mode.md) for an example.
 
 ## Dogfooding
 
